@@ -1,71 +1,52 @@
 # Task Manager API
 
-REST API для управления пользователями и задачами
+Тестовый REST API для управления пользователями и задачами на PHP 8.4 и Laravel 12. Для данных используется PostgreSQL, для кэша предусмотрен Redis. Сервисы запускаются через Docker Compose.
 
-Laravel 12 + PostgreSQL + Redis + Docker
+## Что реализовано
 
-## Быстрый старт
-```
-git clone <url-репозитория>
-cd <название-проекта>
-docker-compose up -d --build
-docker-compose exec app php artisan migrate
-```
+- Регистрация, вход и управление профилем. Защищённые маршруты используют Laravel Sanctum.
+- Создание, просмотр, изменение и удаление своих задач, фильтрация по статусу.
+- Проверки владельца задачи через `TaskPolicy`. Отдельные административные маршруты для просмотра и удаления пользователей.
 
-| Сервис | URL |
-|--------|-----|
-| Приложение | http://localhost:8000 |
-| Документация | http://localhost:8000/docs |
+## Локальный запуск
 
-
-## API Endpoints
-
-### Аутентификация
-
-| Метод | URL | Описание |
-|-------|-----|----------|
-| POST | /api/register | Регистрация |
-| POST | /api/login | Вход |
-| POST | /api/logout | Выход |
-| GET | /api/user | Текущий пользователь |
-| PUT | /api/user | Обновить профиль |
-
-### Задачи
-
-| Метод | URL | Описание |
-|-------|-----|----------|
-| GET | /api/tasks | Все задачи |
-| POST | /api/tasks | Создать |
-| GET | /api/tasks/{id} | Получить |
-| PUT | /api/tasks/{id} | Обновить |
-| DELETE | /api/tasks/{id} | Удалить |
-| GET | /api/tasks/status/{status} | Фильтр по статусу |
-
-### Администрирование
-
-| Метод | URL | Описание |
-|-------|-----|----------|
-| GET | /api/users | Все пользователи |
-| DELETE | /api/users/{id} | Удалить пользователя |
-
-
-## Тестирование 
-```
-docker-compose exec app php artisan test
+```bash
+git clone https://github.com/Tanya-dev28/php_project-.git
+cd php_project-
+cp .env.example .env
 ```
 
-## Команды Docker
-```
-docker-compose ps              # статус контейнеров
-docker-compose logs -f         # просмотр логов
-docker-compose exec app bash   # вход в контейнер с приложением
-docker-compose down            # остановка контейнеров
+В `.env` задайте `DB_CONNECTION=pgsql`, `DB_HOST=postgres`, `DB_PORT=5432`, `DB_DATABASE=php_project` и `DB_USERNAME=postgres`. `DB_PASSWORD` должен совпадать с паролем локального PostgreSQL из [`docker-compose.yml`](docker-compose.yml). Для Redis укажите `REDIS_HOST=redis` и `CACHE_STORE=redis`.
+
+На файловых системах с учётом регистра выполните `cp dockerfile Dockerfile`: Compose ожидает имя `Dockerfile`.
+
+```bash
+docker compose up -d --build
+docker compose exec app composer install
+docker compose exec app php artisan key:generate
+docker compose exec app php artisan migrate
 ```
 
-## Конфигурация (.env)
+API доступен на `http://localhost:8000/api/`.
+
+## Маршруты API
+
+| Метод и путь | Назначение |
+| --- | --- |
+| `POST /api/register`, `POST /api/login` | Регистрация и вход |
+| `POST /api/logout` | Выход |
+| `GET /api/user`, `PUT /api/user` | Получение и изменение профиля |
+| `GET /api/tasks`, `POST /api/tasks` | Список своих задач и создание задачи |
+| `GET`, `PUT`, `PATCH`, `DELETE /api/tasks/{id}` | Просмотр, изменение и удаление своей задачи |
+| `GET /api/tasks/status/{status}` | Фильтрация своих задач по статусу |
+| `GET /api/users`, `DELETE /api/users/{id}` | Управление пользователями, доступное администратору |
+
+См. [`routes/api.php`](routes/api.php) и [`TaskPolicy`](app/Policies/TaskPolicy.php).
+
+## Тесты
+
+```bash
+docker compose exec app php artisan test
 ```
-DB_HOST=postgres
-DB_PASSWORD=secret
-REDIS_HOST=redis
-CACHE_STORE=redis
-```
+
+В [`tests/Feature`](tests/Feature/) есть тесты аутентификации, административных операций, создания и просмотра задач. Отдельный сценарий проверяет, что чужая задача недоступна.
