@@ -1,4 +1,4 @@
-# Task Manager API
+# Laravel Task Manager
 
 Тестовый REST API для управления пользователями и задачами на PHP 8.4 и Laravel 12. Для данных используется PostgreSQL, для кэша предусмотрен Redis. Сервисы запускаются через Docker Compose.
 
@@ -11,8 +11,8 @@
 ## Локальный запуск
 
 ```bash
-git clone https://github.com/Tanya-dev28/php_project-.git
-cd php_project-
+git clone https://github.com/Tanya-dev28/laravel-task-manager.git
+cd laravel-task-manager
 cp .env.example .env
 ```
 
